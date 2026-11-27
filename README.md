@@ -32,10 +32,14 @@ gehört nie in den Chat.
 
 > Aktualisiere das Plugin social-poster
 
-Claude führt dann diesen Befehl aus:
+Claude führt dann diese zwei Befehle aus und startet danach eine neue Session:
 
 ```bash
 claude plugin marketplace update social-poster
+```
+
+```bash
+claude plugin update social-poster@social-poster
 ```
 
 ## Für den Admin (in Postiz)

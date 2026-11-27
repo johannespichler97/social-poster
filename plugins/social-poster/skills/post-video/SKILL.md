@@ -33,7 +33,7 @@ The brand is always **Market Analytics**. The caption guide is `<skill folder>/b
    {
      "caption": "TikTok + Instagram text with CTA and hashtags, max 2200 characters",
      "youtube_title": "short hook title, max 100 characters, ending in #Shorts",
-     "youtube_description": "same text as caption, but replace 'Link in bio' with free.market-analytics.io (also used for Facebook)",
+     "youtube_description": "same text as caption, but replace 'Link in bio' with market-analytics.io (also used for Facebook)",
      "tiktok_title": "short hook, max 90 characters",
      "tags": ["forex", "eurusd"]
    }

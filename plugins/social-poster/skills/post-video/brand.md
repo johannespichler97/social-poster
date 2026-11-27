@@ -1,7 +1,7 @@
 ---
 name: Market Analytics
 postiz_customer: Market Analytics
-link: free.market-analytics.io
+link: market-analytics.io
 made_with_ai: true
 ---
 
@@ -32,7 +32,7 @@ silver). Proof you may use: 4.8/5 member rating, 20+ tools.
 Highlight the exciting features first (alerts, pattern recognition, RSI divergence, signals).
 
 ## Offer
-14 days free, nothing charged at signup. YouTube link: free.market-analytics.io
+14 days free, nothing charged at signup. YouTube link: market-analytics.io
 
 ## Example
 ```
