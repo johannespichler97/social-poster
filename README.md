@@ -24,9 +24,14 @@ claude plugin marketplace add johannespichler97/social-poster
 claude plugin install social-poster@social-poster
 ```
 
-Starte danach eine neue Session. Beim ersten Posten öffnet Claude eine Datei, in die du den **Postiz-API-Key**
-einfügst. Den Key bekommst du vom Admin. Er liegt danach nur auf deinem Rechner (`~/.config/social-poster/`) und
-gehört nie in den Chat.
+Starte danach eine neue Session und sag **„Richte den Social Poster ein.“** Claude fragt dann zwei Dinge ab:
+
+1. **Postiz-API-Key:** Claude öffnet eine Datei, in die du den Key einfügst. Den Key bekommst du vom Admin. Er
+   liegt danach nur auf deinem Rechner (`~/.config/social-poster/`) und gehört nie in den Chat.
+2. **Video-Ordner:** Claude fragt im Chat, aus welchem Ordner er deine fertigen Videos nehmen soll.
+
+Danach reicht **„Poste das neue Video.“** Claude nimmt die Videos aus deinem Ordner, die noch nicht gepostet
+wurden. Ein Video, das nie raus soll, kannst du mit „Das Video nicht posten“ ausblenden.
 
 ## Updates
 

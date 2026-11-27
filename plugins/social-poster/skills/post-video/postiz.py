@@ -5,7 +5,10 @@ Python 3 standard library only. Time slots are configured centrally in Postiz (C
 "Edit Time Slots"); this script asks Postiz for the next free slot, it never decides times itself.
 
   postiz.py setup                                   create the config file for the API key and open it
-  postiz.py check                                   test the key, show the channels it posts to
+  postiz.py check                                   test the key, show the channels and the video folder
+  postiz.py folder [PATH]                           show or set the folder the team's videos come from
+  postiz.py videos                                  list videos in that folder: NEW / SCHEDULED / SKIPPED
+  postiz.py skip VIDEO                              mark a video as "do not post" so it is no longer NEW
   postiz.py frames VIDEO                            save preview image(s) of the video, print their paths
   postiz.py post   VIDEO --meta meta.json [--now] [--dry-run] [--force]
 
@@ -48,7 +51,7 @@ def die(msg, code=1):
 
 # ---------- config ----------
 
-def load_conf():
+def read_conf():
     conf = {}
     if CONF.exists():
         for line in CONF.read_text().splitlines():
@@ -56,6 +59,26 @@ def load_conf():
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 conf[k.strip()] = v.strip().strip('"').strip("'")
+    return conf
+
+
+def write_conf_value(name, value):
+    """Set one NAME=value line in the config file without touching the other lines (e.g. the API key)."""
+    CONF_DIR.mkdir(parents=True, exist_ok=True)
+    lines = CONF.read_text().splitlines() if CONF.exists() else []
+    new = "%s=%s" % (name, value)
+    for i, line in enumerate(lines):
+        if line.strip().split("=", 1)[0].strip() == name:
+            lines[i] = new
+            break
+    else:
+        lines.append(new)
+    CONF.write_text("\n".join(lines) + "\n")
+    os.chmod(CONF, 0o600)
+
+
+def load_conf():
+    conf = read_conf()
     key = os.environ.get("POSTIZ_API_KEY") or conf.get("POSTIZ_API_KEY")
     if not key:
         die("NO_API_KEY: no Postiz API key yet. Run `postiz.py setup` and paste the key into %s" % CONF, 3)
@@ -69,6 +92,8 @@ def cmd_setup(a):
             "# Social Poster config. Paste your team's Postiz API key after the = and save.\n"
             "# Postiz -> Settings -> Developers -> Public API key\n"
             "POSTIZ_API_KEY=\n"
+            "# Folder your finished videos land in (Claude asks for it and fills it in)\n"
+            "VIDEO_FOLDER=\n"
             "# Only change for a self-hosted Postiz: https://<your-domain>/api/public/v1\n"
             "POSTIZ_API_BASE=%s\n" % DEFAULT_BASE)
     os.chmod(CONF, 0o600)
@@ -155,6 +180,74 @@ def cmd_check(a):
     missing = [p for p in PLATFORMS if p not in picked]
     if missing:
         print("Not connected in Postiz yet: %s" % ", ".join(missing))
+    folder = video_folder()
+    print("Video folder: %s" % (folder or "NO_FOLDER (not set yet: ask the user, then `postiz.py folder PATH`)"))
+
+
+# ---------- video folder ----------
+
+VIDEO_EXT = (".mp4", ".mov")
+
+
+def video_folder():
+    f = read_conf().get("VIDEO_FOLDER", "").strip()
+    return Path(f).expanduser() if f else None
+
+
+def cmd_folder(a):
+    if a.path:
+        f = Path(a.path).expanduser().resolve()
+        if not f.is_dir():
+            die("folder not found: %s" % f)
+        write_conf_value("VIDEO_FOLDER", str(f))
+        n = len([v for v in f.iterdir() if v.suffix.lower() in VIDEO_EXT])
+        print("Video folder set: %s (%d video%s in it)" % (f, n, "" if n == 1 else "s"))
+        return
+    f = video_folder()
+    if not f:
+        die("NO_FOLDER: no video folder set yet. Ask the user which folder, then run `postiz.py folder PATH`", 6)
+    if not f.is_dir():
+        die("NO_FOLDER: the video folder %s does not exist any more. Ask the user for the new one." % f, 6)
+    print(f)
+
+
+def load_log():
+    return json.loads(LOG.read_text()) if LOG.exists() else {}
+
+
+def cmd_videos(a):
+    f = video_folder()
+    if not f or not f.is_dir():
+        die("NO_FOLDER: no video folder set yet. Ask the user which folder, then run `postiz.py folder PATH`", 6)
+    log = load_log()
+    vids = sorted(v for v in f.iterdir() if v.is_file() and v.suffix.lower() in VIDEO_EXT)
+    if not vids:
+        print("No videos in %s" % f)
+        return
+    print("Videos in %s:" % f)
+    for v in vids:
+        e = log.get(sha(v))
+        if not e:
+            state = "NEW"
+        elif e.get("skipped"):
+            state = "SKIPPED"
+        else:
+            state = "SCHEDULED %s" % e.get("scheduled_local")
+        print("  %-22s %s" % (state, v))
+
+
+def cmd_skip(a):
+    video = Path(a.video).expanduser().resolve()
+    if not video.exists():
+        die("video not found: %s" % video)
+    log = load_log()
+    digest = sha(video)
+    if digest in log and not log[digest].get("skipped"):
+        die("this video is already scheduled (%s), nothing to skip" % log[digest].get("scheduled_local"))
+    log[digest] = {"file": video.name, "skipped": True, "at": dt.datetime.now().isoformat(timespec="seconds")}
+    CONF_DIR.mkdir(parents=True, exist_ok=True)
+    LOG.write_text(json.dumps(log, indent=2, ensure_ascii=False))
+    print("Skipped: %s (it will not show as NEW any more; posting it later still works)" % video.name)
 
 
 # ---------- frames ----------
@@ -259,9 +352,9 @@ def cmd_post(a):
     chans, _ = channels(key, base)
     if not chans:
         die("no TikTok/YouTube/Instagram/Facebook channel is connected in Postiz")
-    log = json.loads(LOG.read_text()) if LOG.exists() else {}
+    log = load_log()
     digest = sha(video)
-    if digest in log and not a.force:
+    if digest in log and not log[digest].get("skipped") and not a.force:
         e = log[digest]
         die("DUPLICATE: this exact video was already scheduled on %s for %s. Use --force to post it again."
             % (e.get("scheduled_local"), ", ".join(e.get("platforms", []))), 5)
@@ -304,6 +397,11 @@ def main():
     s = sub.add_parser("setup")
     s.add_argument("--no-open", action="store_true")
     sub.add_parser("check")
+    s = sub.add_parser("folder")
+    s.add_argument("path", nargs="?")
+    sub.add_parser("videos")
+    s = sub.add_parser("skip")
+    s.add_argument("video")
     s = sub.add_parser("frames")
     s.add_argument("video")
     s = sub.add_parser("post")
@@ -313,7 +411,8 @@ def main():
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--force", action="store_true")
     a = p.parse_args()
-    {"setup": cmd_setup, "check": cmd_check, "frames": cmd_frames, "post": cmd_post}[a.cmd](a)
+    {"setup": cmd_setup, "check": cmd_check, "folder": cmd_folder, "videos": cmd_videos, "skip": cmd_skip,
+     "frames": cmd_frames, "post": cmd_post}[a.cmd](a)
 
 
 if __name__ == "__main__":
