@@ -139,8 +139,8 @@ def channels(key, base):
     picked = {}
     for it in items:
         ident = it.get("identifier", "")
-        plat = "instagram" if ident.startswith("instagram") else ident
-        if plat in PLATFORMS and plat not in picked:
+        plat = next((x for x in PLATFORMS if ident.startswith(x)), None)  # e.g. tiktok-business, instagram-standalone
+        if plat and plat not in picked:
             picked[plat] = it
     return picked, items
 
@@ -188,7 +188,8 @@ def iso(d):
 
 
 def parse(s):
-    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)  # Postiz sends slot times in UTC without "Z"
 
 
 def taken(key, base, channel_ids, when):
@@ -221,7 +222,7 @@ def settings_for(plat, ident, meta, ai):
     if plat == "instagram":
         return {"__type": ident, "post_type": "post", "is_trial_reel": False, "collaborators": [],
                 "made_with_ai": ai}
-    return {"__type": "tiktok", "title": (meta.get("tiktok_title") or meta["youtube_title"])[:90],
+    return {"__type": ident, "title": (meta.get("tiktok_title") or meta["youtube_title"])[:90],
             "privacy_level": "PUBLIC_TO_EVERYONE", "duet": True, "stitch": True, "comment": True,
             "autoAddMusic": "no", "brand_content_toggle": False, "brand_organic_toggle": False,
             "video_made_with_ai": ai, "content_posting_method": "DIRECT_POST"}
