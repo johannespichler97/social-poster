@@ -1,0 +1,11 @@
+{
+  "name": "social-poster",
+  "owner": { "name": "Social Poster" },
+  "plugins": [
+    {
+      "name": "social-poster",
+      "source": "./plugins/social-poster",
+      "description": "Post finished videos to TikTok, YouTube Shorts and Instagram Reels via Postiz, with auto-written captions and central time slots."
+    }
+  ]
+}
