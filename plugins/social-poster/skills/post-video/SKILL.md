@@ -1,6 +1,6 @@
 ---
 name: post-video
-description: Post a finished Market Analytics video to TikTok, YouTube Shorts and Instagram Reels through the team's Postiz account. Writes the captions itself and schedules the video at the next free time slot. Use when the user says a video is finished and should be posted, published or uploaded ("poste das Video", "lad das hoch", "post this reel", "ab auf Social Media"), or asks to set up the social poster.
+description: Post a finished Market Analytics video to TikTok, YouTube Shorts, Instagram Reels and Facebook through the team's Postiz account. Writes the captions itself and schedules the video at the next free time slot. Use when the user says a video is finished and should be posted, published or uploaded ("poste das Video", "lad das hoch", "post this reel", "ab auf Social Media"), or asks to set up the social poster.
 ---
 
 # Post a video via Postiz
@@ -33,7 +33,7 @@ The brand is always **Market Analytics**. The caption guide is `<skill folder>/b
    {
      "caption": "TikTok + Instagram text with CTA and hashtags, max 2200 characters",
      "youtube_title": "short hook title, max 100 characters, ending in #Shorts",
-     "youtube_description": "same text as caption, but replace 'Link in bio' with free.market-analytics.io",
+     "youtube_description": "same text as caption, but replace 'Link in bio' with free.market-analytics.io (also used for Facebook)",
      "tiktok_title": "short hook, max 90 characters",
      "tags": ["forex", "eurusd"]
    }

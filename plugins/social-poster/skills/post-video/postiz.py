@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload a finished video to Postiz and schedule it on TikTok, YouTube and Instagram at the next free slot.
+"""Upload a finished video to Postiz and schedule it on TikTok, YouTube, Instagram and Facebook at the next free slot.
 
 Python 3 standard library only. Time slots are configured centrally in Postiz (Calendar -> channel "..." ->
 "Edit Time Slots"); this script asks Postiz for the next free slot, it never decides times itself.
@@ -38,7 +38,7 @@ CONF_DIR = Path.home() / ".config" / "social-poster"
 CONF = CONF_DIR / "config.env"
 LOG = CONF_DIR / "posted.json"
 DEFAULT_BASE = "https://api.postiz.com/public/v1"
-PLATFORMS = ("tiktok", "youtube", "instagram")
+PLATFORMS = ("tiktok", "youtube", "instagram", "facebook")
 
 
 def die(msg, code=1):
@@ -216,6 +216,8 @@ def settings_for(plat, ident, meta, ai):
         return {"__type": "youtube", "title": meta["youtube_title"][:100], "type": "public",
                 "selfDeclaredMadeForKids": "no", "made_with_ai": ai,
                 "tags": [{"value": t, "label": t} for t in meta.get("tags", [])[:15]]}
+    if plat == "facebook":
+        return {"__type": "facebook", "post_type": "post", "title": meta["youtube_title"].replace("#Shorts", "").strip()}
     if plat == "instagram":
         return {"__type": ident, "post_type": "post", "is_trial_reel": False, "collaborators": [],
                 "made_with_ai": ai}
@@ -255,7 +257,7 @@ def cmd_post(a):
     key, base = load_conf()
     chans, _ = channels(key, base)
     if not chans:
-        die("no TikTok/YouTube/Instagram channel is connected in Postiz")
+        die("no TikTok/YouTube/Instagram/Facebook channel is connected in Postiz")
     log = json.loads(LOG.read_text()) if LOG.exists() else {}
     digest = sha(video)
     if digest in log and not a.force:
@@ -281,7 +283,7 @@ def cmd_post(a):
     m = {"id": media["id"], "path": media["path"]}
     posts = []
     for plat, c in chans.items():
-        content = meta["youtube_description"] if plat == "youtube" else meta["caption"]
+        content = meta["youtube_description"] if plat in ("youtube", "facebook") else meta["caption"]
         posts.append({"integration": {"id": c["id"]}, "value": [{"content": content, "image": [m]}],
                       "settings": settings_for(plat, c["identifier"], meta, ai)})
     res = request("POST", "/posts", key, base, body={"type": "now" if a.now else "schedule", "date": iso(when),

@@ -1,6 +1,6 @@
 # Social Poster
 
-Ein Claude-Code-Plugin, mit dem jeder im Team fertige **Market-Analytics**-Videos auf **TikTok, YouTube Shorts und Instagram Reels**
+Ein Claude-Code-Plugin, mit dem jeder im Team fertige **Market-Analytics**-Videos auf **TikTok, YouTube Shorts, Instagram Reels und Facebook**
 posten kann. Gepostet wird über unseren gemeinsamen Postiz-Account.
 
 - Du sagst deinem Claude einfach: **„Das Video ist fertig, poste es.“**
@@ -40,7 +40,7 @@ claude plugin marketplace update social-poster
 
 ## Für den Admin (in Postiz)
 
-- **Posting-Zeiten:** Kalender → beim jeweiligen Kanal „…“ → **Edit Time Slots**. Stell bei allen drei Kanälen
+- **Posting-Zeiten:** Kalender → beim jeweiligen Kanal „…“ → **Edit Time Slots**. Stell bei allen vier Kanälen
   die gleichen Zeiten ein, und mach das in einem Browser mit österreichischer Zeitzone.
 - **API-Key:** Settings → Developers. Es gibt einen Key für den ganzen Workspace. Verlässt jemand das Team, erzeugst
   du einen neuen Key und gibst ihn allen anderen.

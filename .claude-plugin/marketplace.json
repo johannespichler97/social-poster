@@ -5,7 +5,7 @@
     {
       "name": "social-poster",
       "source": "./plugins/social-poster",
-      "description": "Post finished videos to TikTok, YouTube Shorts and Instagram Reels via Postiz, with auto-written captions and central time slots."
+      "description": "Post finished videos to TikTok, YouTube Shorts, Instagram Reels and Facebook via Postiz, with auto-written captions and central time slots."
     }
   ]
 }
